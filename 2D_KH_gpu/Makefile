@@ -11,7 +11,7 @@ OBJ_S = main.o model.o
 all : run
 
 # serial version
-run : $(OBJ) $(OBJ_S)
+run : $(OBJ) $(OBJ_S) param.h
 	$(F90) -o a.out $(OBJ) $(OBJ_S)
 
 model.o: model.f90 param.h
@@ -23,6 +23,7 @@ fileio.o: fileio.f90 param.h
 %.o: %.cuf param.h
 	$(F90) $(FFLAGS) -c $<
 
+# clean
 clean :
 	rm -f *.out *.o *.mod data/*.dat
 	rm -rf __pycache__/

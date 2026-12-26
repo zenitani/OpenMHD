@@ -22,17 +22,21 @@ OBJ_P = parallel.o mainp.o modelp.o mpiio.o
 all: run runp
 
 # serial version
-run : $(OBJ) $(OBJ_S)
+run : $(OBJ) $(OBJ_S) param.h
 	$(F90) -o a.out $(OBJ) $(OBJ_S)
 
 # parallel version
-runp : $(OBJ) $(OBJ_P)
+runp : $(OBJ) $(OBJ_P) param.h
 	$(F90) -o ap.out $(OBJ) $(OBJ_P)
 
 
 %.o: %.f90 param.h
 	$(F90) $(FFLAGS) -c $<
 
+mainp.o modelp.o mpiio.o: parallel.o
+
+
+# clean
 clean :
 	rm -f *.out *.o *.mod data/*.dat
 	rm -rf __pycache__/

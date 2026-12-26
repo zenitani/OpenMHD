@@ -30,15 +30,16 @@ module parallel
   real(8), private, device, allocatable, contiguous :: bufsnd1(:,:,:,:), bufrcv1(:,:,:,:)
   real(8), private, device, allocatable, contiguous :: bufsnd2(:,:,:,:), bufrcv2(:,:,:,:)
   real(8), private, device, allocatable, contiguous :: bufsnd3(:,:,:,:), bufrcv3(:,:,:,:)
-
-  ! ----- Intranode communication via NVSHMEM ------------------------
-  logical, parameter, private :: use_shm = .false.  ! MPI communication
-!  logical, parameter, private :: use_shm = .true.   ! MPI & NVSHMEM model (experimental)
   integer(kind=cuda_stream_kind), private :: comm_stream
-  real(8), private, device, pointer, contiguous :: nvrcv1(:,:,:,:), nvrcv2(:,:,:,:), nvrcv3(:,:,:,:)
-! Please do not edit here
+
+  ! *** Please do not edit this! ***
   integer, private :: mpi_mode(ndims) = (/1, 1, 1/)  ! 0: no MPI, 1: MPI-1, 4: NVSHMEM
-  ! ----- Intranode communication via NVSHMEM ------------------------
+
+  ! ----- NVSHMEM communication --------------------------------------
+  logical, parameter, private :: use_shm = .false.  ! MPI communication
+!  logical, parameter, private :: use_shm = .true.   ! NVSHMEM model (experimental)
+  real(8), private, device, pointer, contiguous :: nvrcv1(:,:,:,:), nvrcv2(:,:,:,:), nvrcv3(:,:,:,:)
+  ! ----- NVSHMEM communication --------------------------------------
 
 contains
 
@@ -51,8 +52,8 @@ contains
     integer :: i
     integer :: tmpA(6), tmpB(6)
     type(mpi_group) :: group_world, group_local
-    integer :: mdisp, merrcode
     integer :: stat
+!    type(nvshmemx_status) :: nvstat
 
     call mpi_init()
 
@@ -73,8 +74,7 @@ contains
        if( ranks%myrank == 0 ) then
           write(6,*) 'MPI process numbers mismatch.'
        endif
-       merrcode = -1
-       call mpi_abort(cart3d%comm, merrcode)
+       call mpi_abort(cart3d%comm, -1)
     endif
 
     ! MPI mode
@@ -83,6 +83,7 @@ contains
     if( cart3d%sizes(2) == 1 )  mpi_mode(2) = 0
     if( cart3d%sizes(3) == 1 )  mpi_mode(3) = 0
 
+    stat = cudaStreamCreate(comm_stream)
     allocate( bufsnd1(jx,kx,var1,2), bufrcv1(jx,kx,var1,2) )
     allocate( bufsnd2(ix,kx,var1,2), bufrcv2(ix,kx,var1,2) )
     allocate( bufsnd3(ix,jx,var1,2), bufrcv3(ix,jx,var1,2) )
@@ -108,6 +109,7 @@ contains
        ! NVSHMEM init
        call nvshmem_init()
        ! call nvshmemx_init_attr_mpi_comm(comm_local)
+       ! nvstat = nvshmemx_init_attr( nvshmemx_init_with_mpi_comm, mpi_comm_world%mpi_val )
 
        ! preparing shared memories for west <--> east communication
        if(( ranks_local%size > 1 ).and.( mpi_mode(1) == 1 )) then

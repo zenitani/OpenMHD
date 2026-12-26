@@ -29,12 +29,13 @@ module parallel
   type(mpi_datatype), private :: type_s1,type_s2,type_n1,type_n2
   type(mpi_datatype), private :: type_d1,type_d2,type_u1,type_u2
 
+  ! *** Please do not edit this! ***
+  integer, private :: mpi_mode(ndims) = (/1, 1, 1/)  ! 0: no MPI, 1: MPI-1, 3: MPI-3
+
   ! ----- MPI-3 shared memory communication ------------------------
   logical, parameter, private :: use_shm = .false.  ! MPI communication
 ! logical, parameter, private :: use_shm = .true.   ! MPI-3 SHM model
 
-  ! Please do not edit here
-  integer, private :: mpi_mode(ndims) = (/1, 1, 1/)  ! 0: no MPI, 1: MPI-1, 3: MPI-3
   type(mpi_win), private :: mwin1, mwin2, mwin3
   real(8), private, dimension(:,:,:,:), pointer, contiguous :: fptr1 => null()
   real(8), private, dimension(:,:,:,:), pointer, contiguous :: fwest => null()

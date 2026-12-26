@@ -29,15 +29,16 @@ module parallel
 
   real(8), private, device, allocatable, contiguous :: bufsnd1(:,:,:), bufrcv1(:,:,:)
   real(8), private, device, allocatable, contiguous :: bufsnd2(:,:,:), bufrcv2(:,:,:)
-
-  ! ----- Intranode communication via NVSHMEM ------------------------
-  logical, parameter, private :: use_shm = .false.  ! MPI communication
-!  logical, parameter, private :: use_shm = .true.   ! MPI & NVSHMEM model (experimental)
   integer(kind=cuda_stream_kind), private :: comm_stream
-  real(8), private, device, pointer, contiguous :: nvrcv1(:,:,:), nvrcv2(:,:,:)
-! Please do not edit here
+
+  ! *** Please do not edit this! ***
   integer, private :: mpi_mode(ndims) = (/1, 1/)  ! 0: no MPI, 1: MPI-1, 4: NVSHMEM
-  ! ----- Intranode communication via NVSHMEM ------------------------
+
+  ! ----- NVSHMEM communication --------------------------------------
+  logical, parameter, private :: use_shm = .false.  ! MPI communication
+!  logical, parameter, private :: use_shm = .true.   ! NVSHMEM model (experimental)
+  real(8), private, device, pointer, contiguous :: nvrcv1(:,:,:), nvrcv2(:,:,:)
+  ! ----- NVSHMEM communication --------------------------------------
 
 contains
 
@@ -50,7 +51,8 @@ contains
     integer :: i
     integer :: tmpA(4), tmpB(4)
     type(mpi_group) :: group_world, group_local
-    integer :: mdisp, merrcode
+    integer :: stat
+!    type(nvshmemx_status) :: nvstat
 
     call mpi_init()
 
@@ -70,8 +72,7 @@ contains
        if( ranks%myrank == 0 ) then
           write(6,*) 'MPI process numbers mismatch.'
        endif
-       merrcode = -1
-       call mpi_abort(cart2d%comm, merrcode)
+       call mpi_abort(cart2d%comm, -1)
     endif
 
     ! MPI mode
@@ -79,6 +80,7 @@ contains
     if( cart2d%sizes(1) == 1 )  mpi_mode(1) = 0
     if( cart2d%sizes(2) == 1 )  mpi_mode(2) = 0
 
+    stat = cudaStreamCreate(comm_stream)
     allocate( bufsnd1(jx,var1,2), bufrcv1(jx,var1,2) )
     allocate( bufsnd2(ix,var1,2), bufrcv2(ix,var1,2) )
 
@@ -102,6 +104,7 @@ contains
        ! NVSHMEM init
        call nvshmem_init()
        ! call nvshmemx_init_attr_mpi_comm(comm_local)
+       ! nvstat = nvshmemx_init_attr( nvshmemx_init_with_mpi_comm, mpi_comm_world%mpi_val )
 
        ! preparing shared memories for west <--> east communication
        if(( ranks_local%size > 1 ).and.( mpi_mode(1) == 1 )) then
@@ -123,7 +126,7 @@ contains
 
        endif
 
-       write(6,*) 'test: ', nvshmem_my_pe(), nvshmem_n_pes(), ranks_local%myrank
+       ! write(6,*) 'test: ', nvshmem_my_pe(), nvshmem_n_pes(), ranks%myrank
     endif
     ! ----- NVSHEMEM communication ------------------------
 
