@@ -55,7 +55,7 @@ contains
     integer :: i
     integer :: tmpA(4), tmpB(4)
     type(mpi_group) :: group_world, group_local
-    integer :: mdisp, merrcode
+    integer :: mdisp
     integer :: sizes(ndims+1), halo_sizes(ndims+1)
     integer(kind=mpi_address_kind) :: msize
     type(c_ptr) :: baseptr1, baseptr2
@@ -70,17 +70,16 @@ contains
     call mpi_cart_create(mpi_comm_world, ndims, cart2d%sizes, cart2d%periods, .true., cart2d%comm)
     call mpi_comm_size (cart2d%comm, ranks%size)
     call mpi_comm_rank (cart2d%comm, ranks%myrank)
-    call mpi_cart_shift(cart2d%comm, 0, 1,ranks%west, ranks%east)
-    call mpi_cart_shift(cart2d%comm, 1, 1,ranks%south,ranks%north)
-    call mpi_cart_coords(cart2d%comm, ranks%myrank, 2, cart2d%coords)
-
     if( ranks%size /= my_sizes(1)*my_sizes(2) ) then
        if( ranks%myrank == 0 ) then
           write(6,*) 'MPI process numbers mismatch.'
        endif
-       merrcode = -1
-       call mpi_abort(cart2d%comm, merrcode)
+       call mpi_abort(cart2d%comm, -1)
     endif
+
+    call mpi_cart_shift(cart2d%comm, 0, 1, ranks%west, ranks%east)
+    call mpi_cart_shift(cart2d%comm, 1, 1, ranks%south,ranks%north)
+    call mpi_cart_coords(cart2d%comm, ranks%myrank, 2, cart2d%coords)
 
     ! MPI mode
     ! No MPI transport in the case of 1

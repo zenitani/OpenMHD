@@ -65,17 +65,17 @@ contains
     call mpi_cart_create(mpi_comm_world, ndims, cart3d%sizes, cart3d%periods, .true., cart3d%comm)
     call mpi_comm_size (cart3d%comm, ranks%size)
     call mpi_comm_rank (cart3d%comm, ranks%myrank)
-    call mpi_cart_shift(cart3d%comm, 0, 1, ranks%west, ranks%east)
-    call mpi_cart_shift(cart3d%comm, 1, 1, ranks%south,ranks%north)
-    call mpi_cart_shift(cart3d%comm, 2, 1, ranks%down,ranks%up)
-    call mpi_cart_coords(cart3d%comm, ranks%myrank, 3, cart3d%coords)
-
     if( ranks%size /= my_sizes(1)*my_sizes(2)*my_sizes(3) ) then
        if( ranks%myrank == 0 ) then
           write(6,*) 'MPI process numbers mismatch.'
        endif
        call mpi_abort(cart3d%comm, -1)
     endif
+
+    call mpi_cart_shift(cart3d%comm, 0, 1, ranks%west, ranks%east)
+    call mpi_cart_shift(cart3d%comm, 1, 1, ranks%south,ranks%north)
+    call mpi_cart_shift(cart3d%comm, 2, 1, ranks%down,ranks%up)
+    call mpi_cart_coords(cart3d%comm, ranks%myrank, 3, cart3d%coords)
 
     ! MPI mode
     ! No MPI transport in the case of 1

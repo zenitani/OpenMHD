@@ -48,7 +48,7 @@ subroutine rk_tvd22(wk,wk1,wF,wG,wH,dt,dx,ix,jx,kx)
   include 'param.h'
 !-----------------------------------------------------------------------
   integer, intent(in) :: ix, jx, kx
-  real(8) :: wk(ix,jx,kx,var1)
+  real(8), intent(inout) :: wk(ix,jx,kx,var1)
   real(8), intent(in) :: wk1(ix,jx,kx,var1)
   real(8), intent(in) :: wF(ix,jx,kx,var1), wG(ix,jx,kx,var1), wH(ix,jx,kx,var1)
   real(8), intent(in) :: dt, dx
