@@ -146,7 +146,7 @@ program main
         write(filename,980) n_start
         call mpiio_input(filename,ix,jx,t,x,y,U)
      endif
-     Ud = U
+     Ud = U; xd = x; yd = y
      n_output = n_start + 1
      t_output = t + dtout
   endif
