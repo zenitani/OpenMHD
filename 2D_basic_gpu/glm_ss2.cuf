@@ -28,7 +28,8 @@ subroutine glm_ss2(U,ch,dt,ix,jx)
   f1 = exp( -0.5d0*dt*ch/cr )
   j = (blockIdx%y-1)*blockDim%y + threadIdx%y
   i = (blockIdx%x-1)*blockDim%x + threadIdx%x
-  if( (2<=i).and.(i<=(ix-1)).and.(2<=j).and.(j<=(jx-1)) ) then
+!  if( (2<=i).and.(i<=(ix-1)).and.(2<=j).and.(j<=(jx-1)) ) then
+  if( (1<=i).and.(i<=ix).and.(1<=j).and.(j<=jx) ) then
      U(i,j,ps) = f1 * U(i,j,ps)
   endif
 
