@@ -24,7 +24,7 @@ subroutine set_dt(U,V,vmax,dt,dx,cfl,ix,jx,kx)
   vmax = -1.d0
 ! vtmp = 0.d0
 
-!$omp parallel do private(i,j,k,B2,f1,f2,vfx,vfy,vfz) reduction(max:vmax)
+!$omp parallel do private(i,j,k,B2,f1,f2,vfx,vfy,vfz) collapse(2) reduction(max:vmax)
   do k=ks,ke
   do j=js,je
   do i=is,ie

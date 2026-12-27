@@ -22,8 +22,8 @@ subroutine rk_tvd21(wk,wk1,wF,wG,wH,dt,dx,ix,jx,kx)
   dtx = dt/dx
 !  dtx = dt
 !  write(6,*) dt, dx, dtx
-! Here, we employ collapse(2) in order to parallelize the outermost loop +1
-!$omp parallel do private(i,j,k,m) collapse(2)
+! Here, we employ collapse(3) in order to parallelize the outer three loops
+!$omp parallel do private(i,j,k,m) collapse(3)
   do m=1,var1
      do k=2,kx-1
         do j=2,jx-1
@@ -57,7 +57,7 @@ subroutine rk_tvd22(wk,wk1,wF,wG,wH,dt,dx,ix,jx,kx)
   real(8) :: dtx
 
   dtx = dt/dx
-!$omp parallel do private(i,j,k,m) collapse(2)
+!$omp parallel do private(i,j,k,m) collapse(3)
   do m=1,var1
      do k=2,kx-1
         do j=2,jx-1
@@ -94,8 +94,8 @@ subroutine rk_std21(wk,wk1,wF,wG,wH,dt,dx,ix,jx,kx)
   dtx = 0.5d0*dt/dx
 !  dtx = dt
 !  write(6,*) dt, dx, dtx
-! Here, we employ collapse(2) in order to parallelize the outermost loop +1
-!$omp parallel do private(i,j,k,m) collapse(2)
+! Here, we employ collapse(3) in order to parallelize the outer three loops
+!$omp parallel do private(i,j,k,m) collapse(3)
   do m=1,var1
      do k=2,kx-1
         do j=2,jx-1
@@ -128,7 +128,7 @@ subroutine rk_std22(wk,wF,wG,wH,dt,dx,ix,jx,kx)
   real(8) :: dtx
 
   dtx = dt/dx
-!$omp parallel do private(i,j,k,m) collapse(2)
+!$omp parallel do private(i,j,k,m) collapse(3)
   do m=1,var1
      do k=2,kx-1
         do j=2,jx-1

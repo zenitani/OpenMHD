@@ -16,7 +16,7 @@ subroutine u2v(U,V,ix,jx,kx)
   prmin  = U(1,1,1,en)
   rhomin = U(1,1,1,ro)
 
-!$omp parallel do private(i,j,k,rv2,B2) reduction(min: prmin,rhomin)
+!$omp parallel do private(i,j,k,rv2,B2) collapse(2) reduction(min: prmin,rhomin)
   do k=1,kx
   do j=1,jx
   do i=1,ix
