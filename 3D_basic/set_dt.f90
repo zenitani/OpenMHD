@@ -62,8 +62,8 @@ subroutine set_dt(U,V,vmax,dt,dx,cfl,ix,jx,kx)
      if( vmax < 0.d0 ) then
         write(6,*) 'Potential error in OpenMP/reduction ...'
      endif
-     mymax = maxloc(vtmp)
-     imax = mymax(1); jmax = mymax(2); kmax = mymax(3)
+     mymax = maxloc(vtmp(is:ie,js:je,ks:ke))
+     imax = mymax(1) + (is-1); jmax = mymax(2) + (js-1); kmax = mymax(3) + (ks-1)
      write(6,*) ' dt is too small : ', dt, ' < ', dtmin
      write(6,*) '     velocity is : ', vmax
      write(6,*) imax, jmax, kmax, U(imax,jmax,kmax,ro), V(imax,jmax,kmax,pr)
