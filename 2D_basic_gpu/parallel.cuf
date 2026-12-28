@@ -107,25 +107,16 @@ contains
        ! nvstat = nvshmemx_init_attr( nvshmemx_init_with_mpi_comm, mpi_comm_world%mpi_val )
 
        ! preparing shared memories for west <--> east communication
-       if(( ranks_local%size > 1 ).and.( mpi_mode(1) == 1 )) then
-
-          ! NOTE: This value should be shared in the local node, because
-          ! the local mpi_barrier is critical in the communication part.
+       if( mpi_mode(1) == 1 ) then
           mpi_mode(1) = 4
-          call c_f_pointer(nvshmem_malloc( 8*jx*var1*2 ),nvrcv1,(/jx,var1,2/))
-
        endif
-
        ! preparing shared memories for south <--> north communication
-       if(( ranks_local%size > 1 ).and.( mpi_mode(2) == 1 )) then
-
-          ! NOTE: This value should be shared in the local node, because
-          ! the local mpi_barrier is critical in the communication part.
+       if( mpi_mode(2) == 1 ) then
           mpi_mode(2) = 4
-          call c_f_pointer(nvshmem_malloc( 8*ix*var1*2 ),nvrcv2,(/ix,var1,2/))
-
        endif
 
+       call c_f_pointer(nvshmem_malloc( 8*jx*var1*2 ),nvrcv1,(/jx,var1,2/))
+       call c_f_pointer(nvshmem_malloc( 8*ix*var1*2 ),nvrcv2,(/ix,var1,2/))
        ! write(6,*) 'test: ', nvshmem_my_pe(), nvshmem_n_pes(), ranks%myrank
     endif
     ! ----- NVSHEMEM communication ------------------------
@@ -139,8 +130,8 @@ contains
 
     if ( use_shm ) then
        call nvshmem_barrier_all()
-       if( mpi_mode(1) == 4 )  call nvshmem_free(nvrcv1)
-       if( mpi_mode(2) == 4 )  call nvshmem_free(nvrcv2)
+       call nvshmem_free(nvrcv1)
+       call nvshmem_free(nvrcv2)
        call nvshmem_finalize()
     endif
 

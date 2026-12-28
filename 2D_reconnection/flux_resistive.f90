@@ -1,37 +1,43 @@
-function eta(xx,yy)
-  real(8), intent(in) :: xx, yy
-  real(8) :: eta, eta0, eta01
+module resistivity
+  implicit none
 !-----------------------------------------------------------------------
 ! Resistivity
-  real(8), parameter :: Rm1 = 60.d0   ! localized - same as Rm1 in set_dt_resistive
+  real(8), parameter :: Rm1 = 60.d0   ! localized
   real(8), parameter :: Rm0 = 1000.d0 ! background
 !-----------------------------------------------------------------------
-  eta0  = 1.d0 / Rm0
-  eta01 = ( Rm0 - Rm1 ) / ( Rm0 * Rm1 )
-!  eta = eta0 + eta01 * ( cosh( sqrt( xx**2+yy**2 )/2.d0 ) )**(-2)
-  eta = eta0 + eta01 * ( cosh(min( sqrt( xx**2+yy**2 ), 25.d0 )) )**(-2)
-! Here we use min(..., 25) to avoid an overflow problem on JSS/JAXA.
-! Note that (cosh(25))**(-2) = 7.7E-22 is much smaller than
-! the machine epsilon 10**(-16) in the 8-bit floating-point format.
-end function eta
+contains
+
+  function eta(xx,yy)
+    real(8) :: eta
+    real(8), intent(in) :: xx, yy
+    real(8), parameter :: eta0  = 1.d0 / Rm0
+    real(8), parameter :: eta01 = ( Rm0 - Rm1 ) / ( Rm0 * Rm1 )
+    ! eta = eta0 + eta01 * ( cosh( sqrt( xx**2+yy**2 ) ) )**(-2)
+    eta = eta0 + eta01 * ( 1.d0 - (tanh(sqrt( xx**2+yy**2 )))**2 )
+    ! This will avoid an overflow problem when R >> 1.
+  end function eta
+  
+end module resistivity
+
 
 subroutine set_dt_resistive(dt,dx,cfl)
+  use resistivity, only: Rm1
+  implicit none
   real(8), intent(inout) :: dt
   real(8), intent(in) :: dx, cfl
-!-----------------------------------------------------------------------
-  real(8), parameter :: Rm1 = 60.d0   ! localized - same as Rm1 in eta function
-!-----------------------------------------------------------------------
   dt = min( dt, 0.5d0*cfl*Rm1*(dx**2) )
 end subroutine set_dt_resistive
   
+
 subroutine flux_resistive(F,U,x,y,dx,ix,jx,dir)
 !-----------------------------------------------------------------------
 !     Resistive flux terms in the X/Y directions
 !-----------------------------------------------------------------------
 !     2010/09/23  S. Zenitani  resistive HLL solver
 !     2016/10/02  S. Zenitani  X/Y directions, loop jamming
-!     2024/02/02  S. Zenitani  eta(X,Y) function
+!     2026/12/29  S. Zenitani  resistivities are defined in the module
 !-----------------------------------------------------------------------
+  use resistivity, only: eta
   implicit none
   include 'param.h'
 !-----------------------------------------------------------------------
@@ -48,30 +54,23 @@ subroutine flux_resistive(F,U,x,y,dx,ix,jx,dir)
 ! electric currents at the cell surface [local]
   real(8) :: JxS, JyS, JzS
   integer :: i, j, is, ie, js, je
-  real(8) :: eta, eta_dx, odx
-
-  select case(dir)
-  case(1)
-     is = 1; ie = ix-1
-     js = 2; je = jx-1
-  case(2)
-     is = 2; ie = ix-1
-     js = 1; je = jx-1
-  case(3)
-  end select
+  real(8) :: eta_dx, odx, dh
 
   odx = 1.d0 / dx
+  dh = 0.5d0 * dx
 
   select case(dir)
 !-----------------------------------------------------------------------
   case(1)
 
+     is = 1; ie = ix-1
+     js = 2; je = jx-1
 !$omp parallel do private(i,j,eta_dx,JxS,JyS,JzS)
      do j=js,je
      do i=is,ie
 ! electric current at the X-surface (Toth+ 2008, JCP)
 ! B is taken from the cell center (U)
-        eta_dx = eta(x(i)+0.5d0*dx,y(j)) * odx
+        eta_dx = eta(x(i)+dh,y(j)) * odx
 !       JxS = 0.25d0*eta_dx*( U(i,j+1,bz)+U(i+1,j+1,bz)-U(i,j-1,bz)-U(i+1,j-1,bz) )
         JyS = -eta_dx*( U(i+1,j,bz)-U(i,j,bz) )
         JzS =  eta_dx*( ( U(i+1,j,by)-U(i,j,by) ) &
@@ -89,12 +88,14 @@ subroutine flux_resistive(F,U,x,y,dx,ix,jx,dir)
 !-----------------------------------------------------------------------
   case(2)
 
+     is = 2; ie = ix-1
+     js = 1; je = jx-1
 !$omp parallel do private(i,j,eta_dx,JxS,JyS,JzS)
      do j=js,je
      do i=is,ie
 ! electric current at the Y-surface (Toth+ 2008, JCP)
 ! B is taken from the cell center (U)
-        eta_dx = eta(x(i),y(j)+0.5d0*dx) * odx
+        eta_dx = eta(x(i),y(j)+dh) * odx
         JxS = eta_dx*( U(i,j+1,bz)-U(i,j,bz) )
 !       JyS = -0.25d0*eta_dx*( U(i+1,j+1,bz)+U(i+1,j,bz)-U(i-1,j+1,bz)-U(i-1,j,bz) )
         JzS = eta_dx*( 0.25d0*(U(i+1,j+1,by)+U(i+1,j,by)-U(i-1,j+1,by)-U(i-1,j,by)) &

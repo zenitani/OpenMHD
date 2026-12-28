@@ -21,9 +21,6 @@ run : $(OBJ) $(OBJ_S) param.h
 model.o: model.f90 param.h
 	$(F90) $(FFLAGS) -c $<
 
-set_eta.o: set_eta.f90 param.h
-	$(F90) $(FFLAGS) -c $<
-
 fileio.o: fileio.f90 param.h
 	$(F90) $(FFLAGS) -c $<
 
