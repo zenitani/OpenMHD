@@ -51,7 +51,7 @@ subroutine flux_resistive(F,U,x,y,dx,ix,jx,dir)
 ! direction [input]: 1 (X), 2 (Y), 3 (Z)
   integer, intent(in) :: dir
 !-----------------------------------------------------------------------
-! electric currents at the cell surface [local]
+! resistive electric-field components (eta J) at the cell surface [local]
   real(8) :: JxS, JyS, JzS
   integer :: i, j, is, ie, js, je
   real(8) :: eta_dx, odx, dh
@@ -68,7 +68,7 @@ subroutine flux_resistive(F,U,x,y,dx,ix,jx,dir)
 !$omp parallel do private(i,j,eta_dx,JxS,JyS,JzS)
      do j=js,je
      do i=is,ie
-! electric current at the X-surface (Toth+ 2008, JCP)
+! resistive electric field (eta J) at the X-surface (Toth+ 2008, JCP)
 ! B is taken from the cell center (U)
         eta_dx = eta(x(i)+dh,y(j)) * odx
 !       JxS = 0.25d0*eta_dx*( U(i,j+1,bz)+U(i+1,j+1,bz)-U(i,j-1,bz)-U(i+1,j-1,bz) )
@@ -93,7 +93,7 @@ subroutine flux_resistive(F,U,x,y,dx,ix,jx,dir)
 !$omp parallel do private(i,j,eta_dx,JxS,JyS,JzS)
      do j=js,je
      do i=is,ie
-! electric current at the Y-surface (Toth+ 2008, JCP)
+! resistive electric field (eta J) at the Y-surface (Toth+ 2008, JCP)
 ! B is taken from the cell center (U)
         eta_dx = eta(x(i),y(j)+dh) * odx
         JxS = eta_dx*( U(i,j+1,bz)-U(i,j,bz) )

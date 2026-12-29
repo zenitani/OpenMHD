@@ -55,7 +55,7 @@ subroutine flux_resistive(F,U,x,y,dx,ix,jx,dir)
 ! direction [input]: 1 (X), 2 (Y), 3 (Z)
   integer, value :: dir
 !-----------------------------------------------------------------------
-! electric currents at the cell surface [local]
+! resistive electric-field components (eta J) at the cell surface [local]
   real(8), device :: JxS, JyS, JzS
   integer, device :: i, j, k, is, ie, js, je
   real(8), device :: eta_dx, odx, dh
@@ -72,7 +72,7 @@ subroutine flux_resistive(F,U,x,y,dx,ix,jx,dir)
      is = 1; ie = ix-1
      js = 2; je = jx-1
      if( (is<=i).and.(i<=ie).and.(js<=j).and.(j<=je) ) then
-! electric current at the X-surface (Toth+ 2008, JCP)
+! resistive electric field (eta J) at the X-surface (Toth+ 2008, JCP)
 ! B is taken from the cell center (U)
         eta_dx = eta(x(i)+dh,y(j)) * odx
 !       JxS = 0.25d0*eta_dx*( U(i,j+1,bz)+U(i+1,j+1,bz)-U(i,j-1,bz)-U(i+1,j-1,bz) )
@@ -92,7 +92,7 @@ subroutine flux_resistive(F,U,x,y,dx,ix,jx,dir)
      is = 2; ie = ix-1
      js = 1; je = jx-1
      if( (is<=i).and.(i<=ie).and.(js<=j).and.(j<=je) ) then
-! electric current at the Y-surface (Toth+ 2008, JCP)
+! resistive electric field (eta J) at the Y-surface (Toth+ 2008, JCP)
 ! B is taken from the cell center (U)
         eta_dx = eta(x(i),y(j)+dh) * odx
         JxS = eta_dx*( U(i,j+1,bz)-U(i,j,bz) )
